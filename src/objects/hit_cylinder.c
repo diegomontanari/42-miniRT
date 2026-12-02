@@ -1,7 +1,7 @@
 #include "minirt.h"
 
 /*
-** Side of a finite cylinder (the two caps come in a later step).
+** Finite cylinder: the side (quadratic) and the two caps (discs).
 ** Idea: look at the scene from the top of the axis. The cylinder becomes
 ** a circle of radius r and the ray a 2D line: remove from every vector
 ** its part along the axis, then solve |xp + t * dp|^2 = r^2, that is
@@ -54,14 +54,55 @@ static bool	try_side_hit(t_ray ray, t_object *obj, double t, t_hit *hit)
 	hit->point = point;
 	hit->normal = vec_norm(vec_sub(point,
 				vec_add(obj->pos, vec_scale(obj->dir, m))));
+	if (vec_dot(ray.dir, hit->normal) > 0)
+		hit->normal = vec_scale(hit->normal, -1);
 	hit->color = obj->color;
 	return (true);
 }
 
 /*
-** a = 0 means the ray is parallel to the axis: it can't touch the side.
-** Try the nearer root first; the farther one is the inside wall, seen
-** through an open end or when the ray starts inside the cylinder.
+** One cap: a disc on the plane through q = center + (h/2) * axis, with
+** normal = axis. Same steps as hit_plane, then a check that the point
+** is inside the disc: |P - q|^2 <= r^2 (no sqrt needed).
+** Call it with axis and with -axis for the two caps.
+** If the ray starts inside the cylinder it sees the cap from behind
+** (dir . axis > 0): the normal is flipped to face the ray.
+*/
+static bool	hit_cap(t_ray ray, t_object *obj, t_vec3 axis, t_hit *hit)
+{
+	t_vec3	q;
+	t_vec3	point;
+	t_vec3	d;
+	double	denom;
+	double	t;
+
+	q = vec_add(obj->pos, vec_scale(axis, obj->height / 2));
+	denom = vec_dot(ray.dir, axis);
+	if (denom == 0.0)
+		return (false);
+	t = vec_dot(vec_sub(q, ray.origin), axis) / denom;
+	if (t <= EPSILON || t >= hit->t)
+		return (false);
+	point = vec_add(ray.origin, vec_scale(ray.dir, t));
+	d = vec_sub(point, q);
+	if (vec_dot(d, d) > obj->diameter * obj->diameter / 4)
+		return (false);
+	hit->t = t;
+	hit->point = point;
+	hit->normal = axis;
+	if (denom > 0)
+		hit->normal = vec_scale(axis, -1);
+	hit->color = obj->color;
+	return (true);
+}
+
+/*
+** Side + the two caps. Every part respects the contract, so calling
+** them one after the other leaves in hit the closest one.
+** a = 0 means the ray is parallel to the axis: it can't touch the side
+** (but it can still hit a cap).
+** Side: try the nearer root first; the farther one is the inside wall,
+** seen through an open end or when the ray starts inside the cylinder.
 */
 bool	hit_cylinder(t_ray ray, t_object *obj, t_hit *hit)
 {
@@ -69,14 +110,19 @@ bool	hit_cylinder(t_ray ray, t_object *obj, t_hit *hit)
 	t_vec3	xp;
 	double	r;
 	double	t[2];
+	bool	found;
 
 	r = obj->diameter / 2;
 	dp = remove_axis(ray.dir, obj->dir);
 	xp = remove_axis(vec_sub(ray.origin, obj->pos), obj->dir);
-	if (!solve_quadratic(vec_dot(dp, dp), 2 * vec_dot(dp, xp),
+	found = false;
+	if (solve_quadratic(vec_dot(dp, dp), 2 * vec_dot(dp, xp),
 			vec_dot(xp, xp) - r * r, t))
-		return (false);
-	if (try_side_hit(ray, obj, t[0], hit))
-		return (true);
-	return (try_side_hit(ray, obj, t[1], hit));
+		found = try_side_hit(ray, obj, t[0], hit)
+			|| try_side_hit(ray, obj, t[1], hit);
+	if (hit_cap(ray, obj, obj->dir, hit))
+		found = true;
+	if (hit_cap(ray, obj, vec_scale(obj->dir, -1), hit))
+		found = true;
+	return (found);
 }
