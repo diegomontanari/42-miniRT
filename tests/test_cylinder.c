@@ -66,7 +66,9 @@ int	main(void)
 				vec_new(0, 0, 1)), INFINITY, -1);
 	err += check("miss above (y=3 > h/2)", ray(vec_new(0, 3, -5),
 				vec_new(0, 0, 1)), INFINITY, -1);
-	err += check("parallel to axis", ray(vec_new(0, -10, 0),
+	err += check("along the axis: bottom cap", ray(vec_new(0, -10, 0),
+				vec_new(0, 1, 0)), INFINITY, 8);
+	err += check("along the axis, beside: miss", ray(vec_new(1.5, -10, 0),
 				vec_new(0, 1, 0)), INFINITY, -1);
 	err += check("from inside, inner wall", ray(vec_new(0, 0, 0),
 				vec_new(1, 0, 0)), INFINITY, 1);
@@ -74,8 +76,18 @@ int	main(void)
 				vec_new(0, 0, 1)), INFINITY, -1);
 	err += check("closer hit already found", ray(vec_new(0, 0, -5),
 				vec_new(0, 0, 1)), 2, -1);
-	err += check("open top, sees inner wall", ray(vec_new(0, 3, -1.5),
-				vec_new(0, -1, 1)), INFINITY, sqrt(2) * 2.5);
+	err += check("top cap, tilted ray", ray(vec_new(0, 3, -1.5),
+				vec_new(0, -1, 1)), INFINITY, sqrt(2));
+	err += check("top cap from above, off center", ray(vec_new(0.5, 5, 0),
+				vec_new(0, -1, 0)), INFINITY, 3);
+	err += check("above the top cap, outside radius", ray(vec_new(1.2, 5, 0),
+				vec_new(0, -1, 0)), INFINITY, -1);
+	err += check("from inside going up: top cap", ray(vec_new(0, 0, 0),
+				vec_new(0, 1, 0)), INFINITY, 2);
+	err += check("cap hidden by closer hit", ray(vec_new(0, 5, 0),
+				vec_new(0, -1, 0)), 2, -1);
+	err += check("tilted ray hits the top cap", ray(vec_new(0.5, 3, 0),
+				vec_new(0, -1, 0.1)), INFINITY, sqrt(1.01));
 	err += check("almost parallel to axis", ray(vec_new(1.01, -2, 0),
 				vec_new(-0.005, 0.9999875, 0)), INFINITY, 2);
 	err += tilted_test();
