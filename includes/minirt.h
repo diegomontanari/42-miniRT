@@ -141,6 +141,12 @@ bool		init_test_scene(t_scene *scene);
 /* Debug output of a whole scene: print_scene.c */
 void		print_scene(t_scene *scene);
 
+/* Closest hit over the whole scene: hit_scene.c */
+bool		hit_scene(t_scene *scene, t_ray ray, t_hit *hit);
+
+/* Hard shadows: shadow.c */
+bool		in_shadow(t_scene *scene, t_hit *hit);
+
 /* Numbers: ft_atof.c */
 const char	*read_number(const char *s, double *out);
 bool		ft_atof(const char *s, double *out);
