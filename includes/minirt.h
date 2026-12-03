@@ -152,4 +152,10 @@ bool		hit_sphere(t_ray ray, t_object *obj, t_hit *hit);
 bool		hit_plane(t_ray ray, t_object *obj, t_hit *hit);
 bool		hit_cylinder(t_ray ray, t_object *obj, t_hit *hit);
 
+/* Closest hit over the whole scene: hit_scene.c */
+bool		hit_scene(t_scene *scene, t_ray ray, t_hit *hit);
+
+/* Hard shadows: shadow.c */
+bool		in_shadow(t_scene *scene, t_hit *hit);
+
 #endif
