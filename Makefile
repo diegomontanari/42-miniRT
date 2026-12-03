@@ -31,7 +31,10 @@ SRCS 		= src/main.c \
 			  src/scene/test_scene.c \
 			  src/utils/ft_atof.c \
 			  src/vec3/vec3_basic.c \
-			  src/vec3/vec3_utils.c
+			  src/vec3/vec3_utils.c \
+			  src/window/hooks.c \
+			  src/window/pixel.c \
+			  src/window/window.c
 
 TEST_SRCS 	= tests/test_cylinder.c \
 			  tests/test_scene.c \
@@ -41,7 +44,7 @@ OBJ_DIR 	= objs
 OBJS 		= $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 #--SCENE FILE
-SCENE 		= scenes/test.rt
+SCENE 		= scenes/subject.rt
 
 #--TESTS
 TESTS_DIR 	= tests
