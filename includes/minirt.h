@@ -12,6 +12,13 @@
 /* Bytes read from the .rt file at each read() call */
 # define READ_SIZE 4096
 
+/* Window size in pixels */
+# define WIDTH 800
+# define HEIGHT 600
+
+/* Keycode of ESC with MiniLibX on Linux (XK_Escape) */
+# define KEY_ESC 65307
+
 /* Bits of the parser "seen" mask: A, C and L may appear only once */
 # define SEEN_A 1
 # define SEEN_C 2
@@ -93,6 +100,23 @@ typedef struct s_scene
 	t_object	*objects;
 }	t_scene;
 
+/*
+** Everything the window needs: MiniLibX pointers, the image we draw in
+** (addr = its bytes, bpp = bits per pixel, line_len = bytes per row)
+** and the scene to render.
+*/
+typedef struct s_app
+{
+	void	*mlx;
+	void	*win;
+	void	*img;
+	char	*addr;
+	int		bpp;
+	int		line_len;
+	int		endian;
+	t_scene	*scene;
+}	t_app;
+
 /* Vector math: vec3_basic.c */
 t_vec3		vec_new(double x, double y, double z);
 t_vec3		vec_add(t_vec3 a, t_vec3 b);
@@ -151,5 +175,13 @@ bool		parse_cylinder(char **w, t_scene *scene);
 bool		hit_sphere(t_ray ray, t_object *obj, t_hit *hit);
 bool		hit_plane(t_ray ray, t_object *obj, t_hit *hit);
 bool		hit_cylinder(t_ray ray, t_object *obj, t_hit *hit);
+
+/* Window: window.c, pixel.c, hooks.c */
+bool		window_open(t_app *app, t_scene *scene);
+void		window_close(t_app *app);
+int			window_show(void *param);
+void		window_hooks(t_app *app);
+void		put_pixel(t_app *app, int x, int y, t_vec3 color);
+void		draw_placeholder(t_app *app);
 
 #endif
