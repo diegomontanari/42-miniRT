@@ -21,6 +21,7 @@ SRCS 		= src/main.c \
 			  src/light/shadow.c \
 			  src/objects/hit_cylinder.c \
 			  src/objects/hit_scene.c \
+			  src/objects/hit_sphere.c \
 			  src/parser/parse_elements.c \
 			  src/parser/parse_file.c \
 			  src/parser/parse_line.c \
@@ -41,6 +42,7 @@ SRCS 		= src/main.c \
 TEST_SRCS 	= tests/test_cylinder.c \
 			  tests/test_shadow.c \
 			  tests/test_scene.c \
+			  tests/test_sphere.c \
 			  tests/test_vec3.c 
 
 OBJ_DIR 	= objs
