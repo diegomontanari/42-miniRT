@@ -11,11 +11,11 @@
 /* ************************************************************************** */
 
 /*
-WHAT: Remember that define is used to create a macro, 
+WHAT: Remember that define is used to create a macro,
 which is just a text substitution.
-HOW: Every occurrence of TYPES in the code will be replaced with cspdiuxX 
+HOW: Every occurrence of TYPES in the code will be replaced with cspdiuxX
 before compilation.
-*/ 
+*/
 
 #ifndef FT_PRINTF_H
 # define FT_PRINTF_H

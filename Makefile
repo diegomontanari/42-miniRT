@@ -1,7 +1,7 @@
 NAME		= miniRT
 
 CC			= cc
-GCFLAGS 	= -Wall -Wextra -Werror
+GCFLAGS 	= -Wall -Wextra -Werror -std=gnu17
 INCLUDES 	= -Iincludes -I$(LIBFT_DIR)/INC -I$(MLX_DIR)
 
 #--LIBRARIES
@@ -20,6 +20,7 @@ SRC_DIR 	= src
 SRCS 		= src/main.c \
 			  src/light/shadow.c \
 			  src/objects/hit_cylinder.c \
+			  src/objects/hit_plane.c \
 			  src/objects/hit_scene.c \
 			  src/objects/hit_sphere.c \
 			  src/parser/parse_elements.c \
@@ -29,6 +30,9 @@ SRCS 		= src/main.c \
 			  src/parser/parse_utils.c \
 			  src/parser/parse_values.c \
 			  src/parser/read_file.c \
+			  src/render/camera.c \
+			  src/render/light.c \
+			  src/render/render.c \
 			  src/scene/print_scene.c \
 			  src/scene/scene_utils.c \
 			  src/scene/test_scene.c \
@@ -36,10 +40,12 @@ SRCS 		= src/main.c \
 			  src/vec3/vec3_basic.c \
 			  src/vec3/vec3_utils.c \
 			  src/window/hooks.c \
-			  src/window/pixel.c \
 			  src/window/window.c
 
 TEST_SRCS 	= tests/test_cylinder.c \
+			  tests/test_hit_scene.c \
+			  tests/test_light.c \
+			  tests/test_plane.c \
 			  tests/test_shadow.c \
 			  tests/test_scene.c \
 			  tests/test_sphere.c \
@@ -49,7 +55,7 @@ OBJ_DIR 	= objs
 OBJS 		= $(SRCS:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 
 #--SCENE FILE
-SCENE 		= scenes/subject.rt
+SCENE 		= scenes/demo.rt
 
 #--TESTS
 TESTS_DIR 	= tests

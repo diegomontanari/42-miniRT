@@ -13,11 +13,16 @@
 # define READ_SIZE 4096
 
 /* Window size in pixels */
-# define WIDTH 800
-# define HEIGHT 600
+# define WIN_W 800
+# define WIN_H 600
 
-/* Keycode of ESC with MiniLibX on Linux (XK_Escape) */
+/* X11 values used by mlx_hook (see "man X" / X.h) */
 # define KEY_ESC 65307
+# define EV_KEYPRESS 2
+# define EV_EXPOSE 12
+# define EV_DESTROY 17
+# define MASK_KEYPRESS 1
+# define MASK_EXPOSE 32768
 
 /* Bits of the parser "seen" mask: A, C and L may appear only once */
 # define SEEN_A 1
@@ -100,21 +105,23 @@ typedef struct s_scene
 	t_object	*objects;
 }	t_scene;
 
-/*
-** Everything the window needs: MiniLibX pointers, the image we draw in
-** (addr = its bytes, bpp = bits per pixel, line_len = bytes per row)
-** and the scene to render.
-*/
-typedef struct s_app
+/* The image we draw on: addr is the first byte of the pixels */
+typedef struct s_img
 {
-	void	*mlx;
-	void	*win;
-	void	*img;
+	void	*ptr;
 	char	*addr;
 	int		bpp;
 	int		line_len;
 	int		endian;
-	t_scene	*scene;
+}	t_img;
+
+/* Everything the window needs. mlx and win are MiniLibX handles */
+typedef struct s_app
+{
+	void		*mlx;
+	void		*win;
+	t_img		img;
+	t_scene		*scene;
 }	t_app;
 
 /* Vector math: vec3_basic.c */
@@ -146,6 +153,10 @@ bool		hit_scene(t_scene *scene, t_ray ray, t_hit *hit);
 
 /* Hard shadows: shadow.c */
 bool		in_shadow(t_scene *scene, t_hit *hit);
+
+/* Color of a hit point: ambient + diffuse unless in shadow: light.c */
+double		diffuse_light(t_scene *scene, t_hit *hit);
+t_vec3		shade(t_scene *scene, t_hit *hit);
 
 /* Numbers: ft_atof.c */
 const char	*read_number(const char *s, double *out);
@@ -182,12 +193,15 @@ bool		hit_sphere(t_ray ray, t_object *obj, t_hit *hit);
 bool		hit_plane(t_ray ray, t_object *obj, t_hit *hit);
 bool		hit_cylinder(t_ray ray, t_object *obj, t_hit *hit);
 
-/* Window: window.c, pixel.c, hooks.c */
-bool		window_open(t_app *app, t_scene *scene);
-void		window_close(t_app *app);
-int			window_show(void *param);
-void		window_hooks(t_app *app);
-void		put_pixel(t_app *app, int x, int y, t_vec3 color);
-void		draw_placeholder(t_app *app);
+/* Window: window.c, hooks.c */
+bool		app_init(t_app *app, t_scene *scene);
+void		app_free(t_app *app);
+void		put_pixel(t_img *img, int x, int y, int color);
+void		set_hooks(t_app *app);
+
+/* Drawing: render.c, camera.c */
+int			color_to_int(t_vec3 c);
+void		render(t_app *app);
+t_ray		build_ray(t_camera *cam, int x, int y);
 
 #endif
