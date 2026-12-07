@@ -1,14 +1,40 @@
+#include <mlx.h>
 #include "minirt.h"
-#include "mlx.h"
 
-/*
-** Free everything MiniLibX created, in reverse order of creation.
-** Safe to call after a partial window_open: NULL pointers are skipped.
-*/
-void	window_close(t_app *app)
+/* Ask MiniLibX for an image and for the address of its pixels */
+static bool	init_image(t_app *app)
 {
-	if (app->img)
-		mlx_destroy_image(app->mlx, app->img);
+	app->img.ptr = mlx_new_image(app->mlx, WIN_W, WIN_H);
+	if (!app->img.ptr)
+		return (false);
+	app->img.addr = mlx_get_data_addr(app->img.ptr, &app->img.bpp,
+			&app->img.line_len, &app->img.endian);
+	return (app->img.addr != NULL);
+}
+
+/* Connection to the X server, the window, and the image we draw on */
+bool	app_init(t_app *app, t_scene *scene)
+{
+	app->scene = scene;
+	app->win = NULL;
+	app->img.ptr = NULL;
+	app->mlx = mlx_init();
+	if (!app->mlx)
+		return (parse_error("mlx_init failed (is there a display?)"));
+	app->win = mlx_new_window(app->mlx, WIN_W, WIN_H, "miniRT");
+	if (!app->win || !init_image(app))
+	{
+		app_free(app);
+		return (parse_error("cannot create the window or the image"));
+	}
+	return (true);
+}
+
+/* Destroy in reverse order of creation; safe on a half-built app */
+void	app_free(t_app *app)
+{
+	if (app->img.ptr)
+		mlx_destroy_image(app->mlx, app->img.ptr);
 	if (app->win)
 		mlx_destroy_window(app->mlx, app->win);
 	if (app->mlx)
@@ -16,42 +42,19 @@ void	window_close(t_app *app)
 		mlx_destroy_display(app->mlx);
 		free(app->mlx);
 	}
-	app->img = NULL;
-	app->win = NULL;
-	app->mlx = NULL;
 }
 
 /*
-** Connect to the display, open a WIDTH x HEIGHT window and create an
-** image of the same size. We draw in the image (fast, in memory) and
-** then show it all at once, instead of one mlx_pixel_put per pixel.
+** Write one pixel in the image (much faster than mlx_pixel_put).
+** Pixel (x, y) is at y * line_len + x * bytes_per_pixel; the color
+** is 0xRRGGBB. Out of the window: nothing happens.
 */
-bool	window_open(t_app *app, t_scene *scene)
+void	put_pixel(t_img *img, int x, int y, int color)
 {
-	app->scene = scene;
-	app->win = NULL;
-	app->img = NULL;
-	app->mlx = mlx_init();
-	if (!app->mlx)
-		return (parse_error("cannot connect to the display"));
-	app->win = mlx_new_window(app->mlx, WIDTH, HEIGHT, "miniRT");
-	app->img = mlx_new_image(app->mlx, WIDTH, HEIGHT);
-	if (!app->win || !app->img)
-	{
-		window_close(app);
-		return (parse_error("cannot create the window"));
-	}
-	app->addr = mlx_get_data_addr(app->img, &app->bpp, &app->line_len,
-			&app->endian);
-	return (true);
-}
+	char	*dst;
 
-/* Show the image in the window: called after drawing and on expose */
-int	window_show(void *param)
-{
-	t_app	*app;
-
-	app = param;
-	mlx_put_image_to_window(app->mlx, app->win, app->img, 0, 0);
-	return (0);
+	if (x < 0 || x >= WIN_W || y < 0 || y >= WIN_H)
+		return ;
+	dst = img->addr + y * img->line_len + x * (img->bpp / 8);
+	*(unsigned int *)dst = color;
 }
