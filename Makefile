@@ -20,6 +20,7 @@ SRC_DIR 	= src
 SRCS 		= src/main.c \
 			  src/light/shadow.c \
 			  src/objects/hit_cylinder.c \
+			  src/objects/hit_plane.c \
 			  src/objects/hit_scene.c \
 			  src/objects/hit_sphere.c \
 			  src/parser/parse_elements.c \
@@ -44,6 +45,7 @@ SRCS 		= src/main.c \
 TEST_SRCS 	= tests/test_cylinder.c \
 			  tests/test_hit_scene.c \
 			  tests/test_light.c \
+			  tests/test_plane.c \
 			  tests/test_shadow.c \
 			  tests/test_scene.c \
 			  tests/test_sphere.c \

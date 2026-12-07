@@ -1,15 +1,12 @@
 #include "minirt.h"
 
-/*
-** Call the intersection function that matches the object's type.
-** The plane is not written yet (Person A): when it exists, add
-**   if (obj->type == OBJ_PLANE) return (hit_plane(ray, obj, hit));
-** Until then planes are skipped (never hit).
-*/
+/* Call the intersection function that matches the object's type */
 static bool	hit_object(t_ray ray, t_object *obj, t_hit *hit)
 {
 	if (obj->type == OBJ_SPHERE)
 		return (hit_sphere(ray, obj, hit));
+	if (obj->type == OBJ_PLANE)
+		return (hit_plane(ray, obj, hit));
 	if (obj->type == OBJ_CYLINDER)
 		return (hit_cylinder(ray, obj, hit));
 	return (false);
